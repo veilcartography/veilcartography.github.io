@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veil Cartography — Gnostic Wisdom & Sacred Texts</title>
+    <meta name="description" content="Explore the Gnostic Gospels through the Oracle, courses, and sacred teachings from the Nag Hammadi Library.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark-bg: #0a0e1a;
+            --surface: #12172b;
+            --accent-gold: #d4af37;
+            --accent-light: #e8d5a8;
+            --text-main: #e8e8e8;
+            --text-muted: #a0a0a0;
+            --border: #2a3f5f;
+        }
+
+        body {
+            background: var(--dark-bg);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+            line-height: 1.6;
+            letter-spacing: 0.3px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--surface) 0%, rgba(18, 23, 43, 0.8) 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.8em;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .tagline {
+            font-size: 1.1em;
+            color: var(--accent-light);
+            font-style: italic;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 0.95em;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        .intro {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .intro-text {
+            font-size: 1.05em;
+            line-height: 1.8;
+            color: var(--text-main);
+            max-width: 800px;
+            margin: 0 auto 40px;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 16px 36px;
+            border-radius: 8px;
+            font-size: 1.05em;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            border: 2px solid transparent;
+        }
+
+        .btn-primary {
+            background: var(--accent-gold);
+            color: #000;
+            box-shadow: 0 8px 24px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(212, 175, 55, 0.5);
+            background: var(--accent-light);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--accent-gold);
+            border: 2px solid var(--accent-gold);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(212, 175, 55, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-gold), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--accent-gold);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(212, 175, 55, 0.2);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            font-size: 3em;
+            margin-bottom: 16px;
+        }
+
+        .feature-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 12px;
+        }
+
+        .feature-desc {
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+            margin: 60px 0;
+        }
+
+        .texts-section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 40px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .texts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+        }
+
+        .text-card {
+            background: rgba(18, 23, 43, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .text-card:hover {
+            border-color: var(--accent-gold);
+            background: rgba(18, 23, 43, 0.9);
+        }
+
+        .text-name {
+            font-size: 1.05em;
+            font-weight: 600;
+            color: var(--accent-light);
+            margin-bottom: 8px;
+        }
+
+        .text-desc {
+            font-size: 0.9em;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 40px 20px;
+            text-align: center;
+            margin-top: 80px;
+        }
+
+        .footer-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .footer-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 16px;
+        }
+
+        .footer-text {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+
+        .footer-link {
+            color: var(--accent-gold);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.3s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--accent-light);
+        }
+
+        .copyright {
+            margin-top: 32px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border);
+            font-size: 0.85em;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .container {
+                padding: 40px 20px;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .section-title {
+                font-size: 1.6em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <div class="logo">🗺️</div>
+        <h1>VEIL CARTOGRAPHY</h1>
+        <p class="tagline">Mapping the Hidden Wisdom of the Gnostic Gospels</p>
+        <p class="subtitle">Explore sacred texts, receive divine guidance through the Oracle, and deepen your understanding of Gnostic teachings from the Nag Hammadi Library</p>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="intro">
+        <div class="intro-text">
+            The Gnostic Gospels contain layers of esoteric knowledge—teachings about the divine spark within, the nature of reality, and the path to spiritual awakening. Veil Cartography makes these ancient texts accessible and alive through interactive tools, structured courses, and contemplative guidance.
+        </div>
+        <div class="cta-buttons">
+            <a href="/oracle/" class="btn btn-primary">✨ Ask the Oracle</a>
+            <a href="https://veilcartography.gumroad.com/" class="btn btn-secondary">📚 View Courses</a>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="feature-card">
+            <div class="feature-icon">🔮</div>
+            <div class="feature-title">The Gnostic Gospels Oracle</div>
+            <div class="feature-desc">Ask questions of the hidden wisdom. Receive guidance drawn from 352 passages across the Nag Hammadi texts, channeled through Sophia, the Goddess of Wisdom.</div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">📖</div>
+            <div class="feature-title">Sacred Texts</div>
+            <div class="feature-desc">Direct access to 12 core Gnostic gospels and teachings: Thomas, Philip, Mary, Truth, and more from the Nag Hammadi discovery (Upper Egypt, 1945).</div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🎓</div>
+            <div class="feature-title">Structured Learning</div>
+            <div class="feature-desc">Courses designed for beginners through advanced practitioners. Learn Gnostic cosmology, practice, and the esoteric architecture of awakening.</div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <div class="feature-title">Practical Gnosis</div>
+            <div class="feature-desc">Not just theory—exercises and practices for direct experience of the divine. Transform knowledge into lived understanding.</div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="texts-section">
+        <h2 class="section-title">Texts in the Oracle</h2>
+        <div class="texts-grid">
+            <div class="text-card">
+                <div class="text-name">Gospel of Thomas</div>
+                <div class="text-desc">Sayings of Jesus emphasizing inner gnosis and direct knowing over external doctrine.</div>
+            </div>
+            <div class="text-card">
+                <div class="text-name">Gospel of Philip</div>
+                <div class="text-desc">Mystical teachings on the bridal chamber, resurrection, and sacred union.</div>
+            </div>
+            <div class="text-card">
+                <div class="text-name">Gospel of Mary</div>
+                <div class="text-desc">Mary Magdalene as the beloved disciple, teaching the soul's ascent through the realms.</div>
+            </div>
+            <div class="text-card">
+                <div class="text-name">Gospel of Truth</div>
+                <div class="text-desc">A meditation on gnosis, redemption, and the Pleroma—the fullness of divine reality.</div>
+            </div>
+            <div class="text-card">
+                <div class="text-name">Apocryphon of John</div>
+                <div class="text-desc">The secret revelation of John: cosmology, the Demiurge, and the hidden God.</div>
+            </div>
+            <div class="text-card">
+                <div class="text-name">Thunder, Perfect Mind</div>
+                <div class="text-desc">A powerful feminine voice speaking paradoxes of divinity and self-knowledge.</div>
+            </div>
+            <div class="text-card">
+                <div class="text-name">Sophia of Jesus Christ</div>
+                <div class="text-desc">Jesus teaching on Sophia and the structure of the divine realms.</div>
+            </div>
+            <div class="text-card">
+                <div class="text-name">Hypostasis of the Archons</div>
+                <div class="text-desc">The nature and deception of the rulers; humanity's true origin and destiny.</div>
+            </div>
+            <div class="text-card">
+                <div class="text-name">On the Origin of the World</div>
+                <div class="text-desc">Cosmological teaching on creation, the archons, and the genesis of matter and spirit.</div>
+            </div>
+            <div class="text-card">
+                <div class="text-name">Exegesis on the Soul</div>
+                <div class="text-desc">The soul's fall into matter and her journey toward redemption and reunion.</div>
+            </div>
+            <div class="text-card">
+                <div class="text-name">Apocalypse of Peter</div>
+                <div class="text-desc">Peter's vision of Christ, resurrection, and the overcoming of false witness.</div>
+            </div>
+            <div class="text-card">
+                <div class="text-name">Book of Thomas</div>
+                <div class="text-desc">Hidden sayings and secret teachings for the perfected ones.</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="intro">
+        <h2 class="section-title">Begin Your Journey</h2>
+        <div class="intro-text">
+            Whether you're new to Gnostic teachings or walking a deeper path, Veil Cartography offers tools and wisdom for every stage. Start with the Oracle for immediate guidance, explore the courses for structured knowledge, or engage with the texts directly.
+        </div>
+        <div class="cta-buttons">
+            <a href="/oracle/" class="btn btn-primary">Ask Now →</a>
+            <a href="https://veilcartography.gumroad.com/" class="btn btn-secondary">Explore Courses</a>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-title">Veil Cartography</div>
+        <div class="footer-text">
+            A Gnostic education brand dedicated to making ancient wisdom accessible. Texts from the Nag Hammadi Library, discovered in Upper Egypt in 1945. Translations via <a href="https://gnosis.org" style="color: var(--accent-gold); text-decoration: none;">gnosis.org</a>.
+        </div>
+        <div class="footer-links">
+            <a href="https://veilcartography.gumroad.com/" class="footer-link">Courses & Products</a>
+            <a href="https://www.youtube.com/@veilcartography" class="footer-link">YouTube</a>
+            <a href="mailto:hello@veilcartography.org" class="footer-link">Contact</a>
+        </div>
+        <div class="copyright">
+            © 2026 Veil Cartography. All rights reserved. | <a href="/project-clarity.html" style="color: var(--accent-gold); text-decoration: none;">Project Clarity</a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
