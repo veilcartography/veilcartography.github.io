@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Clarity — Memory Vault</title>
+    <style>
+        :root {
+            --bg: #0b1120;
+            --surface: #1e293b;
+            --surface2: #162032;
+            --border: #2d3f55;
+            --text-main: #f1f5f9;
+            --text-muted: #64748b;
+            --text-soft: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --accent-glow: rgba(59,130,246,0.15);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --purple: #8b5cf6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+        body {
+            background: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ─── SIDEBAR ─── */
+        .sidebar {
+            width: 300px;
+            min-width: 300px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 20;
+        }
+
+        .sidebar-top {
+            padding: 20px 20px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .app-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .app-logo-icon {
+            width: 32px; height: 32px;
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+        }
+
+        .app-logo-text {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: 0.3px;
+        }
+
+        .app-logo-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .search-box {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 14px;
+            font-size: 13px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .search-box:focus { outline: none; border-color: var(--accent); }
+        .search-box::placeholder { color: var(--text-muted); }
+
+        .sidebar-section-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 14px 20px 8px;
+        }
+
+        .project-list { list-style: none; overflow-y: auto; flex: 1; }
+
+        .project-item {
+            padding: 14px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+
+        .project-item:hover { background: rgba(255,255,255,0.04); }
+
+        .project-item.active {
+            background: var(--accent-glow);
+            border-left: 3px solid var(--accent);
+        }
+
+        .project-item.active .proj-name { color: var(--text-main); font-weight: 600; }
+
+        .proj-icon {
+            width: 34px; height: 34px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .proj-info { flex: 1; min-width: 0; }
+
+        .proj-name {
+            font-size: 12px;
+            color: var(--text-soft);
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.3;
+        }
+
+        .proj-status-line {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .status-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+        }
+
+        .footer-btn {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            color: var(--text-soft);
+            padding: 9px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .footer-btn:hover { background: rgba(255,255,255,0.1); color: var(--text-main); }
+        .footer-btn.primary { background: var(--accent); color: white; border-color: var(--accent); }
+        .footer-btn.primary:hover { background: var(--accent-hover); }
+
+        /* ─── MAIN STAGE ─── */
+        .main-stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: radial-gradient(ellipse at top right, rgba(59,130,246,0.06) 0%, transparent 60%);
+        }
+
+        .main-header {
+            padding: 28px 40px 0;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .main-title-area { flex: 1; }
+
+        .main-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        .main-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .header-actions { display: flex; gap: 8px; align-items: center; }
+
+        .icon-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            color: var(--text-soft);
+            width: 36px; height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+
+        .icon-btn:hover { background: rgba(255,255,255,0.1); color: var(--text-main); }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            padding: 20px 40px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab {
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            margin-bottom: -1px;
+        }
+
+        .tab:hover { color: var(--text-soft); }
+        .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+        /* Tab Content */
+        .tab-content { display: none; flex: 1; overflow-y: auto; padding: 32px 40px; }
+        .tab-content.active { display: flex; flex-direction: column; gap: 20px; }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 28px 32px;
+        }
+
+        .card-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+        }
+
+        .card-value {
+            font-size: 18px;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .card-value.muted { color: var(--text-muted); font-style: italic; font-size: 15px; }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Link Card */
+        .link-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            padding: 12px 20px;
+            border-radius: 10px;
+            color: var(--text-soft);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .link-card:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+
+        .link-card span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Notes area */
+        .notes-area {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 18px 20px;
+            font-size: 14px;
+            line-height: 1.7;
+            border-radius: 10px;
+            resize: vertical;
+            min-height: 160px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .notes-area:focus { outline: none; border-color: var(--accent); }
+        .notes-area::placeholder { color: var(--text-muted); }
+
+        /* Edit Form */
+        .form-group { margin-bottom: 24px; }
+
+        .form-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 14px 18px;
+            font-size: 15px;
+            border-radius: 10px;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        .form-input::placeholder { color: var(--text-muted); }
+
+        select.form-input { cursor: pointer; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #059669; transform: translateY(-1px); }
+        .btn-ghost { background: rgba(255,255,255,0.05); color: var(--text-soft); border: 1px solid var(--border); }
+        .btn-ghost:hover { background: rgba(255,255,255,0.1); color: var(--text-main); }
+        .btn-danger { background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid rgba(239,68,68,0.2); }
+        .btn-danger:hover { background: rgba(239,68,68,0.2); }
+
+        .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        /* Empty State */
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            color: var(--text-muted);
+            padding: 60px;
+            text-align: center;
+        }
+
+        .empty-icon { font-size: 48px; opacity: 0.4; }
+        .empty-title { font-size: 18px; font-weight: 600; color: var(--text-soft); }
+        .empty-sub { font-size: 14px; max-width: 300px; line-height: 1.6; }
+
+        /* ─── RIGHT PANEL (Dump) ─── */
+        .right-panel {
+            width: 320px;
+            min-width: 320px;
+            background: var(--surface);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 20;
+        }
+
+        .panel-header {
+            padding: 20px 20px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .panel-actions { display: flex; gap: 6px; }
+
+        .dump-textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            padding: 20px;
+            font-size: 13px;
+            line-height: 1.7;
+            resize: none;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .dump-textarea::placeholder { color: #3d5068; }
+
+        .dump-footer {
+            padding: 12px 20px;
+            border-top: 1px solid var(--border);
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* ─── MODAL ─── */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px;
+        }
+
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: var(--text-main);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px; right: 24px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--success);
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-main);
+            z-index: 200;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+        .hidden { display: none !important; }
+
+        /* Priority tag */
+        .priority-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Divider */
+        .divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+        /* Last updated */
+        .last-updated {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* Progress bar */
+        .progress-bar-wrap {
+            background: var(--bg);
+            border-radius: 4px;
+            height: 6px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--purple));
+            transition: width 0.4s ease;
+        }
+
+        /* Emoji picker row */
+        .emoji-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .emoji-opt {
+            width: 36px; height: 36px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            background: var(--bg);
+            cursor: pointer;
+            font-size: 18px;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .emoji-opt:hover, .emoji-opt.selected { border-color: var(--accent); background: var(--accent-glow); }
+    </style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─── -->
+<div class="sidebar">
+    <div class="sidebar-top">
+        <div class="app-logo">
+            <div class="app-logo-icon">🧠</div>
+            <div>
+                <div class="app-logo-text">Project Clarity</div>
+                <div class="app-logo-sub">Memory Vault</div>
+            </div>
+        </div>
+        <div style="font-size:11px;line-height:1.45;color:var(--text-muted);margin-top:12px;">🔒 100% Local: Your data is stored strictly in your browser and never uploaded.</div>
+        <input class="search-box" type="text" id="searchBox" placeholder="🔍  Search projects..." oninput="filterProjects()">
+    </div>
+
+    <div class="sidebar-section-label">Your Projects</div>
+    <ul class="project-list" id="projectList"></ul>
+
+    <div class="sidebar-footer">
+        <button class="footer-btn primary" onclick="openAddModal()">+ New Project</button>
+        <button class="footer-btn" onclick="exportData()" title="Export all data as JSON">⬇ Export</button>
+        <button class="footer-btn" onclick="document.getElementById('importFile').click()" title="Import JSON backup">⬆ Import</button>
+        <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
+    </div>
+</div>
+
+<!-- ─── MAIN STAGE ─── -->
+<div class="main-stage" id="mainStage">
+
+    <!-- Empty state -->
+    <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🗂️</div>
+        <div class="empty-title">Select a project</div>
+        <div class="empty-sub">Choose a project from the sidebar to view its memory, or create a new one.</div>
+    </div>
+
+    <!-- Project view (hidden until selected) -->
+    <div id="projectView" class="hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+
+        <div class="main-header">
+            <div class="main-title-area">
+                <div class="main-title" id="viewTitle">—</div>
+                <div class="main-subtitle" id="viewMeta">—</div>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="toggleEditMode()" title="Edit project">✏️</button>
+                <button class="icon-btn" onclick="confirmDelete()" title="Delete project">🗑️</button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('overview', this)">Overview</div>
+            <div class="tab" onclick="switchTab('notes', this)">Notes</div>
+            <div class="tab" onclick="switchTab('edit', this)" id="editTab">Edit</div>
+        </div>
+
+        <!-- OVERVIEW TAB -->
+        <div class="tab-content active" id="tab-overview">
+            <div class="card">
+                <div class="card-label">Status — Where you're at</div>
+                <div id="viewStatus" class="card-value"></div>
+                <div id="viewUpdated" class="last-updated"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">Next Step — What to do next</div>
+                <div id="viewNext" class="card-value"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">Priority & Progress</div>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <span id="viewPriority" class="priority-tag"></span>
+                    <span id="viewProgress" style="font-size:13px;color:var(--text-muted);"></span>
+                </div>
+                <div class="progress-bar-wrap" style="margin-top:16px;">
+                    <div class="progress-bar-fill" id="viewProgressBar" style="width:0%"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">Key Link — Where the work lives</div>
+                <div id="viewLinkContainer"></div>
+            </div>
+        </div>
+
+        <!-- NOTES TAB -->
+        <div class="tab-content" id="tab-notes">
+            <div class="card" style="flex:1;display:flex;flex-direction:column;gap:12px;">
+                <div class="card-label">Project Notes</div>
+                <textarea class="notes-area" id="projectNotes" placeholder="Add notes, ideas, blockers, context... anything relevant to this project." oninput="autoSaveNotes()"></textarea>
+                <div style="font-size:11px;color:var(--text-muted);" id="notesSavedMsg"></div>
+            </div>
+        </div>
+
+        <!-- EDIT TAB -->
+        <div class="tab-content" id="tab-edit">
+            <div class="card">
+                <div class="form-group">
+                    <label class="form-label">Project Name</label>
+                    <input class="form-input" type="text" id="editName" placeholder="Project name">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Icon / Emoji</label>
+                        <div class="emoji-row" id="emojiRow"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select class="form-input" id="editPriority">
+                            <option value="high">🔴 High</option>
+                            <option value="medium">🟡 Medium</option>
+                            <option value="low">🟢 Low</option>
+                            <option value="on-hold">⏸️ On Hold</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status — Where you're at</label>
+                    <input class="form-input" type="text" id="editStatus" placeholder="e.g. In progress — scripting phase">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Next Step — What to do next</label>
+                    <input class="form-input" type="text" id="editNext" placeholder="e.g. Outline the intro section">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Progress (0–100%)</label>
+                    <input class="form-input" type="number" id="editProgress" min="0" max="100" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Key Link URL</label>
+                    <input class="form-input" type="text" id="editLink" placeholder="https://...">
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-success" onclick="saveProject()">✓ Save Changes</button>
+                    <button class="btn btn-ghost" onclick="switchTab('overview', document.querySelector('.tab'))">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ─── RIGHT PANEL ─── -->
+<div class="right-panel">
+    <div class="panel-header">
+        <div class="panel-title">🗒 Brain Dump</div>
+        <div class="panel-actions">
+            <button class="icon-btn" onclick="clearDump()" title="Clear dump" style="font-size:12px;width:auto;padding:0 10px;color:var(--text-muted);">Clear</button>
+        </div>
+    </div>
+    <textarea class="dump-textarea" id="dumpArea" placeholder="Paste anything here — Perplexity results, AI chat logs, random ideas, links, thoughts...&#10;&#10;This is your messy thinking space. Nothing is judged here."></textarea>
+    <div class="dump-footer" id="dumpWordCount">0 characters</div>
+</div>
+
+<!-- ─── ADD PROJECT MODAL ─── -->
+<div class="modal-overlay hidden" id="addModal">
+    <div class="modal">
+        <div class="modal-title">➕ New Project</div>
+        <div class="form-group">
+            <label class="form-label">Project Name</label>
+            <input class="form-input" type="text" id="newName" placeholder="e.g. Marketing Campaign">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Choose an Icon</label>
+            <div class="emoji-row" id="newEmojiRow"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Priority</label>
+                <select class="form-input" id="newPriority">
+                    <option value="high">🔴 High</option>
+                    <option value="medium" selected>🟡 Medium</option>
+                    <option value="low">🟢 Low</option>
+                    <option value="on-hold">⏸️ On Hold</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Progress %</label>
+                <input class="form-input" type="number" id="newProgress" min="0" max="100" value="0">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Initial Status</label>
+            <input class="form-input" type="text" id="newStatus" placeholder="e.g. Just started — planning phase">
+        </div>
+        <div class="form-group">
+            <label class="form-label">First Next Step</label>
+            <input class="form-input" type="text" id="newNext" placeholder="e.g. Define scope and goals">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Key Link (optional)</label>
+            <input class="form-input" type="text" id="newLink" placeholder="https://...">
+        </div>
+        <div class="btn-row">
+            <button class="btn btn-primary" onclick="addProject()">Create Project</button>
+            <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- ─── TOAST ─── -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const EMOJIS = ['🌿','🗺️','📦','🎯','📧','🎓','🏠','📹','💡','🔬','💼','🚀','🌍','🧠','⚡','🎨','📊','🔧','🌐','💰'];
+
+const DEFAULT_PROJECTS = [
+    {
+        id: 'p1',
+        name: 'Project Alpha',
+        icon: '🎯',
+        status: 'Active — No memory set',
+        next: 'Define next action',
+        link: '',
+        priority: 'high',
+        progress: 0,
+        notes: '',
+        updatedAt: null
+    },
+    {
+        id: 'p2',
+        name: 'Marketing Campaign',
+        icon: '📧',
+        status: 'Active — No memory set',
+        next: 'Define next action',
+        link: '',
+        priority: 'medium',
+        progress: 0,
+        notes: '',
+        updatedAt: null
+    },
+    {
+        id: 'p3',
+        name: 'Inventory Tracker',
+        icon: '📦',
+        status: 'Active — No memory set',
+        next: 'Define next action',
+        link: '',
+        priority: 'high',
+        progress: 0,
+        notes: '',
+        updatedAt: null
+    },
+    {
+        id: 'p4',
+        name: 'Personal Goals',
+        icon: '🏠',
+        status: 'Active — No memory set',
+        next: 'Define next action',
+        link: '',
+        priority: 'medium',
+        progress: 0,
+        notes: '',
+        updatedAt: null
+    }
+];
+
+let projects = [];
+let currentId = null;
+let activeTab = 'overview';
+let selectedEmoji = '🎯';
+let newSelectedEmoji = '🎯';
+let notesTimer = null;
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+
+function init() {
+    const stored = localStorage.getItem('projectClarity_v2');
+    projects = stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+    if (!stored) save();
+
+    const dump = localStorage.getItem('projectClarity_dump');
+    if (dump) document.getElementById('dumpArea').value = dump;
+
+    document.getElementById('dumpArea').addEventListener('input', e => {
+        localStorage.setItem('projectClarity_dump', e.target.value);
+        document.getElementById('dumpWordCount').textContent = e.target.value.length + ' characters';
+    });
+
+    buildEmojiPicker('emojiRow', (e) => { selectedEmoji = e; });
+    buildEmojiPicker('newEmojiRow', (e) => { newSelectedEmoji = e; });
+
+    renderSidebar();
+}
+
+// ─── SAVE ────────────────────────────────────────────────────────────────────
+
+function save() {
+    localStorage.setItem('projectClarity_v2', JSON.stringify(projects));
+}
+
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[char]));
+}
+
+function safeProjectUrl(value) {
+    try {
+        const url = new URL(value);
+        return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+    } catch {
+        return '';
+    }
+}
+
+// ─── SIDEBAR ─────────────────────────────────────────────────────────────────
+
+function renderSidebar(filter = '') {
+    const list = document.getElementById('projectList');
+    list.innerHTML = '';
+    const filtered = projects.filter(p => p.name.toLowerCase().includes(filter.toLowerCase()));
+
+    filtered.forEach(p => {
+        const li = document.createElement('li');
+        li.className = 'project-item' + (p.id === currentId ? ' active' : '');
+
+        const dotColor = priorityColor(p.priority);
+        const hasMemory = p.status !== 'Active — No memory set';
+        const safeIcon = escapeHtml(p.icon || '📁');
+        const safeName = escapeHtml(p.name);
+        const safeStatus = escapeHtml(hasMemory ? p.status : '— No memory set');
+
+        li.innerHTML = `
+            <div class="proj-icon" style="background:${priorityBg(p.priority)}">${safeIcon}</div>
+            <div class="proj-info">
+                <div class="proj-name">${safeName}</div>
+                <div class="proj-status-line">${safeStatus}</div>
+            </div>
+            <div class="status-dot" style="background:${dotColor};${hasMemory ? 'box-shadow:0 0 6px '+dotColor+'66' : ''}"></div>
+        `;
+        li.onclick = () => selectProject(p.id);
+        list.appendChild(li);
+    });
+}
+
+function filterProjects() {
+    renderSidebar(document.getElementById('searchBox').value);
+}
+
+// ─── SELECT PROJECT ───────────────────────────────────────────────────────────
+
+function selectProject(id) {
+    currentId = id;
+    renderSidebar(document.getElementById('searchBox').value);
+
+    const p = projects.find(x => x.id === id);
+    if (!p) return;
+
+    document.getElementById('emptyState').classList.add('hidden');
+    const pv = document.getElementById('projectView');
+    pv.classList.remove('hidden');
+    pv.style.display = 'flex';
+
+    // Header
+    document.getElementById('viewTitle').textContent = (p.icon || '') + '  ' + p.name;
+    document.getElementById('viewMeta').textContent = 'Priority: ' + capitalize(p.priority) + '  ·  Progress: ' + (p.progress || 0) + '%';
+
+    // Overview
+    const hasStatus = p.status && p.status !== 'Active — No memory set';
+    document.getElementById('viewStatus').innerHTML = hasStatus
+        ? escapeHtml(p.status)
+        : '<span style="color:var(--text-muted);font-style:italic;font-size:15px;">No status set yet — click Edit to update</span>';
+
+    const hasNext = p.next && p.next !== 'Define next action';
+    document.getElementById('viewNext').innerHTML = hasNext
+        ? escapeHtml(p.next)
+        : '<span style="color:var(--text-muted);font-style:italic;font-size:15px;">No next step defined yet</span>';
+
+    document.getElementById('viewUpdated').textContent = p.updatedAt
+        ? 'Last updated: ' + new Date(p.updatedAt).toLocaleString()
+        : '';
+
+    // Priority badge
+    const pb = document.getElementById('viewPriority');
+    pb.textContent = capitalize(p.priority);
+    pb.style.background = priorityBg(p.priority);
+    pb.style.color = priorityColor(p.priority);
+
+    // Progress
+    const prog = p.progress || 0;
+    document.getElementById('viewProgress').textContent = prog + '% complete';
+    document.getElementById('viewProgressBar').style.width = prog + '%';
+
+    // Link
+    const lc = document.getElementById('viewLinkContainer');
+    const safeUrl = safeProjectUrl(p.link);
+    if (safeUrl) {
+        lc.innerHTML = `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="link-card">🔗 <span>${escapeHtml(safeUrl)}</span></a>`;
+    } else {
+        lc.innerHTML = `<span style="color:var(--text-muted);font-style:italic;font-size:14px;">No link added yet</span>`;
+    }
+
+    // Notes
+    document.getElementById('projectNotes').value = p.notes || '';
+    document.getElementById('notesSavedMsg').textContent = '';
+
+    // Pre-fill edit form
+    document.getElementById('editName').value = p.name;
+    document.getElementById('editStatus').value = hasStatus ? p.status : '';
+    document.getElementById('editNext').value = hasNext ? p.next : '';
+    document.getElementById('editLink').value = p.link || '';
+    document.getElementById('editPriority').value = p.priority || 'medium';
+    document.getElementById('editProgress').value = p.progress || 0;
+    selectedEmoji = p.icon || '🎯';
+    highlightEmoji('emojiRow', selectedEmoji);
+
+    switchTab('overview', document.querySelectorAll('.tab')[0]);
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+
+function switchTab(name, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+
+    // Find the clicked tab element
+    const tabs = document.querySelectorAll('.tab');
+    const tabNames = ['overview', 'notes', 'edit'];
+    const idx = tabNames.indexOf(name);
+    if (idx >= 0) tabs[idx].classList.add('active');
+
+    document.getElementById('tab-' + name).classList.add('active');
+    activeTab = name;
+}
+
+// ─── EDIT / SAVE ─────────────────────────────────────────────────────────────
+
+function toggleEditMode() {
+    switchTab('edit', null);
+    document.querySelectorAll('.tab')[2].classList.add('active');
+}
+
+function saveProject() {
+    if (!currentId) return;
+    const idx = projects.findIndex(p => p.id === currentId);
+    if (idx < 0) return;
+
+    projects[idx].name = document.getElementById('editName').value || projects[idx].name;
+    projects[idx].icon = selectedEmoji;
+    projects[idx].status = document.getElementById('editStatus').value || 'Active — No memory set';
+    projects[idx].next = document.getElementById('editNext').value || 'Define next action';
+    projects[idx].link = document.getElementById('editLink').value || '';
+    projects[idx].priority = document.getElementById('editPriority').value;
+    projects[idx].progress = parseInt(document.getElementById('editProgress').value) || 0;
+    projects[idx].updatedAt = new Date().toISOString();
+
+    save();
+    selectProject(currentId);
+    showToast('✓ Project saved!');
+}
+
+// ─── NOTES AUTO-SAVE ─────────────────────────────────────────────────────────
+
+function autoSaveNotes() {
+    clearTimeout(notesTimer);
+    document.getElementById('notesSavedMsg').textContent = 'Saving...';
+    notesTimer = setTimeout(() => {
+        if (!currentId) return;
+        const idx = projects.findIndex(p => p.id === currentId);
+        if (idx < 0) return;
+        projects[idx].notes = document.getElementById('projectNotes').value;
+        save();
+        document.getElementById('notesSavedMsg').textContent = '✓ Saved automatically';
+    }, 800);
+}
+
+// ─── ADD PROJECT ──────────────────────────────────────────────────────────────
+
+function openAddModal() {
+    document.getElementById('newName').value = '';
+    document.getElementById('newStatus').value = '';
+    document.getElementById('newNext').value = '';
+    document.getElementById('newLink').value = '';
+    document.getElementById('newProgress').value = 0;
+    newSelectedEmoji = '🎯';
+    highlightEmoji('newEmojiRow', newSelectedEmoji);
+    document.getElementById('addModal').classList.remove('hidden');
+    setTimeout(() => document.getElementById('newName').focus(), 100);
+}
+
+function closeModal() {
+    document.getElementById('addModal').classList.add('hidden');
+}
+
+function addProject() {
+    const name = document.getElementById('newName').value.trim();
+    if (!name) { document.getElementById('newName').focus(); return; }
+
+    const newP = {
+        id: 'p' + Date.now(),
+        name,
+        icon: newSelectedEmoji,
+        status: document.getElementById('newStatus').value || 'Active — No memory set',
+        next: document.getElementById('newNext').value || 'Define next action',
+        link: document.getElementById('newLink').value || '',
+        priority: document.getElementById('newPriority').value,
+        progress: parseInt(document.getElementById('newProgress').value) || 0,
+        notes: '',
+        updatedAt: new Date().toISOString()
+    };
+
+    projects.push(newP);
+    save();
+    closeModal();
+    renderSidebar();
+    selectProject(newP.id);
+    showToast('✓ Project created!');
+}
+
+// ─── DELETE ───────────────────────────────────────────────────────────────────
+
+function confirmDelete() {
+    if (!currentId) return;
+    const p = projects.find(x => x.id === currentId);
+    if (!p) return;
+    if (!confirm(`Delete "${p.name}"? This cannot be undone.`)) return;
+
+    projects = projects.filter(x => x.id !== currentId);
+    currentId = null;
+    save();
+    renderSidebar();
+    document.getElementById('projectView').classList.add('hidden');
+    document.getElementById('emptyState').classList.remove('hidden');
+    showToast('🗑️ Project deleted');
+}
+
+// ─── DUMP ─────────────────────────────────────────────────────────────────────
+
+function clearDump() {
+    if (!confirm('Clear the brain dump? This cannot be undone.')) return;
+    document.getElementById('dumpArea').value = '';
+    localStorage.removeItem('projectClarity_dump');
+    document.getElementById('dumpWordCount').textContent = '0 characters';
+}
+
+// ─── EXPORT / IMPORT ─────────────────────────────────────────────────────────
+
+function exportData() {
+    const data = {
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        projects,
+        dump: document.getElementById('dumpArea').value
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'project-clarity-backup-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('⬇ Data exported!');
+}
+
+function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        try {
+            const data = JSON.parse(e.target.result);
+            if (!data.projects) throw new Error('Invalid format');
+            if (!confirm(`Import ${data.projects.length} projects? This will replace your current data.`)) return;
+            projects = data.projects;
+            if (data.dump) {
+                document.getElementById('dumpArea').value = data.dump;
+                localStorage.setItem('projectClarity_dump', data.dump);
+            }
+            currentId = null;
+            save();
+            renderSidebar();
+            document.getElementById('projectView').classList.add('hidden');
+            document.getElementById('emptyState').classList.remove('hidden');
+            showToast('⬆ Data imported successfully!');
+        } catch(err) {
+            alert('Import failed: ' + err.message);
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+}
+
+// ─── EMOJI PICKER ─────────────────────────────────────────────────────────────
+
+function buildEmojiPicker(containerId, onSelect) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    EMOJIS.forEach(em => {
+        const btn = document.createElement('button');
+        btn.className = 'emoji-opt' + (em === selectedEmoji ? ' selected' : '');
+        btn.textContent = em;
+        btn.onclick = () => {
+            container.querySelectorAll('.emoji-opt').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            onSelect(em);
+        };
+        container.appendChild(btn);
+    });
+}
+
+function highlightEmoji(containerId, emoji) {
+    const container = document.getElementById(containerId);
+    container.querySelectorAll('.emoji-opt').forEach(b => {
+        b.classList.toggle('selected', b.textContent === emoji);
+    });
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+
+function priorityColor(p) {
+    return { high: '#ef4444', medium: '#f59e0b', low: '#10b981', 'on-hold': '#64748b' }[p] || '#64748b';
+}
+
+function priorityBg(p) {
+    return { high: 'rgba(239,68,68,0.12)', medium: 'rgba(245,158,11,0.12)', low: 'rgba(16,185,129,0.12)', 'on-hold': 'rgba(100,116,139,0.12)' }[p] || 'rgba(100,116,139,0.12)';
+}
+
+function capitalize(s) {
+    if (!s) return '';
+    return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// Close modal on overlay click
+document.getElementById('addModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+    if ((e.metaKey || e.ctrlKey) && e.key === 'n') { e.preventDefault(); openAddModal(); }
+    if ((e.metaKey || e.ctrlKey) && e.key === 's' && currentId) { e.preventDefault(); saveProject(); }
+});
+
+init();
+</script>
+</body>
+</html>
